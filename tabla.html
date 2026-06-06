@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Generar CSV</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 500px;
+            margin: 30px auto;
+        }
+
+        input, button {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Registro de Usuarios</h2>
+
+<input type="number" id="id" placeholder="ID">
+<input type="text" id="nombre" placeholder="Nombre">
+<input type="email" id="correo" placeholder="Correo electrónico">
+
+<button onclick="agregarRegistro()">Agregar</button>
+<button onclick="descargarCSV()">Descargar CSV</button>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Correo</th>
+        </tr>
+    </thead>
+    <tbody id="tablaDatos"></tbody>
+</table>
+
+<script>
+    let registros = [];
+
+    function agregarRegistro() {
+        const id = document.getElementById("id").value;
+        const nombre = document.getElementById("nombre").value;
+        const correo = document.getElementById("correo").value;
+
+        if (!id || !nombre || !correo) {
+            alert("Complete todos los campos");
+            return;
+        }
+
+        registros.push({
+            id,
+            nombre,
+            correo
+        });
+
+        actualizarTabla();
+
+        document.getElementById("id").value = "";
+        document.getElementById("nombre").value = "";
+        document.getElementById("correo").value = "";
+    }
+
+    function actualizarTabla() {
+        const tbody = document.getElementById("tablaDatos");
+        tbody.innerHTML = "";
+
+        registros.forEach(r => {
+            const fila = `
+                <tr>
+                    <td>${r.id}</td>
+                    <td>${r.nombre}</td>
+                    <td>${r.correo}</td>
+                </tr>
+            `;
+            tbody.innerHTML += fila;
+        });
+    }
+
+    function descargarCSV() {
+        let csv = "id,nombre,correo\n";
+
+        registros.forEach(r => {
+            csv += `${r.id},${r.nombre},${r.correo}\n`;
+        });
+
+        const blob = new Blob([csv], {
+            type: "text/csv;charset=utf-8;"
+        });
+
+        const enlace = document.createElement("a");
+        enlace.href = URL.createObjectURL(blob);
+        enlace.download = "datos.csv";
+        enlace.click();
+    }
+</script>
+
+</body>
+</html>
